@@ -1,0 +1,2 @@
+# Never serve the data files directly (second line of defense, see ../.htaccess)
+Require all denied

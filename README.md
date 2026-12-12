@@ -1,0 +1,36 @@
+# Einkaufsliste – Backend
+
+Kleine REST-API für die Android-App „Einkaufsliste“. Plain PHP (>= 8.1), kein Framework,
+keine Datenbank – die Einträge liegen in einer JSON-Datei.
+
+## Einrichtung
+
+1. API-Key erzeugen (mind. 32 Zeichen): `php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'`
+2. `config.example.php` nach `config.php` kopieren und den Key eintragen –
+   oder die Umgebungsvariable `SHOPPINGLIST_API_KEY` setzen (hat Vorrang).
+3. Das Verzeichnis `data/` muss für den Webserver beschreibbar sein; die Datei wird automatisch angelegt.
+4. Nur über HTTPS betreiben – der Key wird im Header `API-Key` übertragen.
+
+**Apache:** nach `/api` deployen; die `.htaccess` leitet alles über `index.php` und sperrt den direkten Zugriff auf andere Dateien.  
+**Lokal:** `php -S localhost:8080 index.php`
+
+## Endpunkte
+
+| Methode  | Pfad                          | Body               | Antwort              |
+|----------|-------------------------------|--------------------|----------------------|
+| `GET`    | `/api/v1/shoppingitems`       | –                  | 200, Liste           |
+| `POST`   | `/api/v1/shoppingitems`       | `{"name": "Milch"}`| 200, neuer Eintrag   |
+| `GET`    | `/api/v1/shoppingitems/{id}`  | –                  | 200 / 404            |
+| `PUT`    | `/api/v1/shoppingitems/{id}`  | `{"name": "Brot"}` | 200 / 404            |
+| `DELETE` | `/api/v1/shoppingitems/{id}`  | –                  | 204 / 404            |
+
+Eintrag: `{"id": 1, "name": "Milch", "createDatetime": "2026-12-12 15:08:43"}` (Zeit in Europe/Berlin).
+
+Fehler: 400 (ungültiger Body), 401 (falscher Key), 404, 405 (falsche Methode), 413 (Body > 10 KB),
+500 (Serverfehler, Details im PHP-Error-Log).
+
+Beispiel:
+
+```sh
+curl -X POST -H "API-Key: $KEY" https://example.org/api/v1/shoppingitems -d '{"name": "Roter Wein"}'
+```

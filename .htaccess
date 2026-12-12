@@ -1,0 +1,16 @@
+Options -Indexes
+RewriteEngine On
+RewriteBase /api
+
+# Optional, if the host supports HTTPS (strongly recommended, the API key travels in a header):
+# RewriteCond %{HTTPS} off
+# RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+# Route every request, including existing files such as data/*.json or config.php, through index.php
+RewriteRule ^index\.php$ - [L]
+RewriteRule ^ index.php [L]
+
+# Defense in depth: only index.php may ever be served
+<FilesMatch "^(?!index\.php$)">
+    Require all denied
+</FilesMatch>
