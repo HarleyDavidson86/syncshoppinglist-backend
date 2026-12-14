@@ -1,6 +1,6 @@
 # Einkaufsliste – Backend
 
-Kleine REST-API für die Android-App „Einkaufsliste“. Plain PHP (>= 8.1), kein Framework,
+Kleine REST-API für die Flutter-App „Einkaufsliste“ (Android, ggf. später Web). Plain PHP (>= 8.1), kein Framework,
 keine Datenbank – die Einträge liegen in einer JSON-Datei.
 
 ## Einrichtung

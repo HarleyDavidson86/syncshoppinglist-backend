@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Minimal plain-PHP (>= 8.1) REST API backend for the "Einkaufsliste" Android app. No framework, no Composer, no build step, no test suite, no linter. Data is stored in a JSON file. The API contract (paths, `API-Key` header, response shapes, status codes) is consumed by the Android app – keep it backward compatible.
+Minimal plain-PHP (>= 8.1) REST API backend for the "Einkaufsliste" Flutter app (Android; possibly Web later). No framework, no Composer, no build step, no test suite, no linter. Data is stored in a JSON file. The API contract (paths, `API-Key` header, response shapes, status codes) is consumed by the app – keep it backward compatible. There are no CORS headers yet, so a Web build of the app on another origin cannot call the API until they are added.
 
 ## Running locally
 
