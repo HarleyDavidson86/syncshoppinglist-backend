@@ -66,8 +66,14 @@ try {
         respond(401, ['error' => 'Unauthorized']);
     }
 
-    // --- Routing: /api/v1/shoppingitems[/{id}] ---
+    // --- Routing: [<install dir>]/api/v1/shoppingitems[/{id}] ---
     $path = rtrim((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+    // Installed in a subdirectory (e.g. /einkaufsliste with the app's base URL https://host/einkaufsliste):
+    // strip that directory. When installed as /api itself, the path already starts with /api/v1.
+    $baseDir = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/');
+    if ($baseDir !== '' && str_starts_with($path, $baseDir . '/api/')) {
+        $path = substr($path, strlen($baseDir));
+    }
     if (!preg_match('#^/api/v1/shoppingitems(?:/(\d{1,9}))?$#', $path, $m)) {
         respond(404, ['error' => 'Not found']);
     }

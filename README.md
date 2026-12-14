@@ -11,7 +11,9 @@ keine Datenbank – die Einträge liegen in einer JSON-Datei.
 3. Das Verzeichnis `data/` muss für den Webserver beschreibbar sein; die Datei wird automatisch angelegt.
 4. Nur über HTTPS betreiben – der Key wird im Header `API-Key` übertragen.
 
-**Apache:** nach `/api` deployen; die `.htaccess` leitet alles über `index.php` und sperrt den direkten Zugriff auf andere Dateien.  
+**Apache:** in ein beliebiges Verzeichnis deployen, z. B. `/einkaufsliste` – die Basisadresse in der App ist dann
+`https://example.org/einkaufsliste` (Pfade darunter: `/api/v1/…`). Liegt das Backend direkt in `/api`, ist die
+Basisadresse `https://example.org`. Die `.htaccess` leitet alles über `index.php` und sperrt den direkten Zugriff auf andere Dateien.  
 **Lokal:** `php -S localhost:8080 index.php`
 
 ## Endpunkte

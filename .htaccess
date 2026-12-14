@@ -1,6 +1,6 @@
 Options -Indexes
 RewriteEngine On
-RewriteBase /api
+# No RewriteBase: works in any directory (e.g. /api or /einkaufsliste); the app's base URL is that directory
 
 # Optional, if the host supports HTTPS (strongly recommended, the API key travels in a header):
 # RewriteCond %{HTTPS} off
@@ -10,7 +10,9 @@ RewriteBase /api
 RewriteRule ^index\.php$ - [L]
 RewriteRule ^ index.php [L]
 
-# Defense in depth: only index.php may ever be served
-<FilesMatch "^(?!index\.php$)">
+# Defense in depth: no file other than index.php may ever be served.
+# Access checks run before the rewrite above, so this must not match API path segments
+# (api, v1, shoppingitems, ids) – they contain no dot, real files do.
+<FilesMatch "^(?!index\.php$).*\.">
     Require all denied
 </FilesMatch>
