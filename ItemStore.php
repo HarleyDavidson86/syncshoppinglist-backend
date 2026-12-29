@@ -54,9 +54,14 @@ final class ItemStore
             if ($name !== null) {
                 $items[$i]['name'] = $name;
             }
-            if ($checked === false) {
-                $items[$i]['checkedDatetime'] = null;
-            } elseif ($checked === true) {
+            if ($checked === false && $items[$i]['checkedDatetime'] !== null) {
+                // A reopened item counts as the newest one: the app shows the end of the list on top.
+                $item = array_replace($items[$i], ['checkedDatetime' => null]);
+                array_splice($items, $i, 1);
+                $items[] = $item;
+                return $item;
+            }
+            if ($checked === true) {
                 // Checking again keeps the first time, so a repeated request does not extend the lifetime.
                 $items[$i]['checkedDatetime'] ??= date('Y-m-d H:i:s');
             }

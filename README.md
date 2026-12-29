@@ -29,7 +29,7 @@ Basisadresse `https://example.org`. Die `.htaccess` leitet alles über `index.ph
 Eintrag: `{"id": 1, "name": "Milch", "createDatetime": "2026-12-12 15:08:43", "checkedDatetime": null}` (Zeit in Europe/Berlin).
 
 `checkedDatetime` ist der Zeitpunkt des Abhakens oder `null` (offen). Ihn setzt der Server, wenn `"checked": true`
-gesendet wird; `false` macht den Eintrag wieder offen. Beim `PUT` bleiben nicht gesendete Felder unverändert.
+gesendet wird; `false` macht den Eintrag wieder offen und verschiebt ihn ans Ende der Liste (in der App: nach oben). Beim `PUT` bleiben nicht gesendete Felder unverändert.
 24 Stunden nach dem Abhaken entfernt der Server den Eintrag (ohne Cronjob: Abgelaufenes wird bei jeder Anfrage
 ausgefiltert und beim nächsten Schreiben aus der Datei gelöscht).
 
