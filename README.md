@@ -23,10 +23,15 @@ Basisadresse `https://example.org`. Die `.htaccess` leitet alles über `index.ph
 | `GET`    | `/api/v1/shoppingitems`       | –                  | 200, Liste           |
 | `POST`   | `/api/v1/shoppingitems`       | `{"name": "Milch"}`| 200, neuer Eintrag   |
 | `GET`    | `/api/v1/shoppingitems/{id}`  | –                  | 200 / 404            |
-| `PUT`    | `/api/v1/shoppingitems/{id}`  | `{"name": "Brot"}` | 200 / 404            |
+| `PUT`    | `/api/v1/shoppingitems/{id}`  | `{"name": "Brot"}` und/oder `{"checked": true}` | 200 / 404 |
 | `DELETE` | `/api/v1/shoppingitems/{id}`  | –                  | 204 / 404            |
 
-Eintrag: `{"id": 1, "name": "Milch", "createDatetime": "2026-12-12 15:08:43"}` (Zeit in Europe/Berlin).
+Eintrag: `{"id": 1, "name": "Milch", "createDatetime": "2026-12-12 15:08:43", "checkedDatetime": null}` (Zeit in Europe/Berlin).
+
+`checkedDatetime` ist der Zeitpunkt des Abhakens oder `null` (offen). Ihn setzt der Server, wenn `"checked": true`
+gesendet wird; `false` macht den Eintrag wieder offen. Beim `PUT` bleiben nicht gesendete Felder unverändert.
+24 Stunden nach dem Abhaken entfernt der Server den Eintrag (ohne Cronjob: Abgelaufenes wird bei jeder Anfrage
+ausgefiltert und beim nächsten Schreiben aus der Datei gelöscht).
 
 Fehler: 400 (ungültiger Body), 401 (falscher Key), 404, 405 (falsche Methode), 413 (Body > 10 KB),
 500 (Serverfehler, Details im PHP-Error-Log).

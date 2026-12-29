@@ -27,8 +27,8 @@ function methodNotAllowed(string $allowed): never
     respond(405, ['error' => 'Method not allowed']);
 }
 
-/** Reads {"name": "..."} from the request body and returns the validated name. */
-function readName(): string
+/** Reads the request body; anything but a JSON object or list counts as empty. */
+function readBody(): array
 {
     $raw = (string) file_get_contents('php://input', false, null, 0, MAX_BODY_BYTES + 1);
     if (strlen($raw) > MAX_BODY_BYTES) {
@@ -39,7 +39,13 @@ function readName(): string
     } catch (JsonException) {
         respond(400, ['error' => 'Invalid JSON']);
     }
-    $name = is_array($data) ? ($data['name'] ?? null) : null;
+    return is_array($data) ? $data : [];
+}
+
+/** Returns the validated "name" of a request body. */
+function validName(array $body): string
+{
+    $name = $body['name'] ?? null;
     if (!is_string($name)) {
         respond(400, ['error' => 'Field "name" (string) is required']);
     }
@@ -49,6 +55,23 @@ function readName(): string
         respond(400, ['error' => 'Field "name" must be 1-' . MAX_NAME_BYTES . ' bytes long']);
     }
     return $name;
+}
+
+/**
+ * Returns the validated fields of a PUT body as [name, checked]; null means "not sent, leave unchanged".
+ * App version 1.0.0 only sends "name", so "checked" must stay optional.
+ *
+ * @return array{?string, ?bool}
+ */
+function validChanges(array $body): array
+{
+    $checked = $body['checked'] ?? null;
+    if ($checked !== null && !is_bool($checked)) {
+        respond(400, ['error' => 'Field "checked" must be a boolean']);
+    }
+    // Without "checked", "name" is required.
+    $name = $checked === null || isset($body['name']) ? validName($body) : null;
+    return [$name, $checked];
 }
 
 try {
@@ -84,7 +107,7 @@ try {
     if ($id === null) {
         match ($method) {
             'GET' => respond(200, $store->all()),
-            'POST' => respond(200, $store->create(readName())),
+            'POST' => respond(200, $store->create(validName(readBody()))),
             default => methodNotAllowed('GET, POST'),
         };
     }
@@ -92,7 +115,7 @@ try {
     $notFound = ['error' => 'Item not found'];
     match ($method) {
         'GET' => ($item = $store->find($id)) ? respond(200, $item) : respond(404, $notFound),
-        'PUT' => ($item = $store->update($id, readName())) ? respond(200, $item) : respond(404, $notFound),
+        'PUT' => ($item = $store->update($id, ...validChanges(readBody()))) ? respond(200, $item) : respond(404, $notFound),
         'DELETE' => $store->delete($id) ? respond(204) : respond(404, $notFound),
         default => methodNotAllowed('GET, PUT, DELETE'),
     };

@@ -8,6 +8,9 @@ declare(strict_types=1);
  */
 final class ItemStore
 {
+    /** Checked items are removed this long after they were checked. */
+    private const CHECKED_LIFETIME_SECONDS = 24 * 60 * 60;
+
     public function __construct(private readonly string $file)
     {
     }
@@ -33,20 +36,30 @@ final class ItemStore
                 'id' => max([0, ...array_map('intval', array_column($items, 'id'))]) + 1,
                 'name' => $name,
                 'createDatetime' => date('Y-m-d H:i:s'),
+                'checkedDatetime' => null,
             ];
             $items[] = $item;
             return $item;
         });
     }
 
-    public function update(int $id, string $name): ?array
+    /** Changes only the given fields; null leaves a field as it is. */
+    public function update(int $id, ?string $name, ?bool $checked): ?array
     {
-        return $this->transaction(true, function (array &$items) use ($id, $name) {
+        return $this->transaction(true, function (array &$items) use ($id, $name, $checked) {
             $i = self::indexOf($items, $id);
             if ($i === null) {
                 return null;
             }
-            $items[$i]['name'] = $name;
+            if ($name !== null) {
+                $items[$i]['name'] = $name;
+            }
+            if ($checked === false) {
+                $items[$i]['checkedDatetime'] = null;
+            } elseif ($checked === true) {
+                // Checking again keeps the first time, so a repeated request does not extend the lifetime.
+                $items[$i]['checkedDatetime'] ??= date('Y-m-d H:i:s');
+            }
             return $items[$i];
         });
     }
@@ -74,7 +87,28 @@ final class ItemStore
     }
 
     /**
+     * Drops expired checked items and adds the checkedDatetime missing in items stored by older versions.
+     *
+     * @param list<array> $items
+     * @return list<array>
+     */
+    private static function withoutExpired(array $items): array
+    {
+        $cutoff = time() - self::CHECKED_LIFETIME_SECONDS;
+        $current = [];
+        foreach ($items as $item) {
+            $item += ['checkedDatetime' => null];
+            $checkedAt = $item['checkedDatetime'] === null ? false : strtotime($item['checkedDatetime']);
+            if ($checkedAt === false || $checkedAt > $cutoff) {
+                $current[] = $item;
+            }
+        }
+        return $current;
+    }
+
+    /**
      * Runs $fn on the locked item list; writes the list back if $write is true.
+     * Expired items are hidden from $fn; the next write also removes them from the file.
      * A corrupt file throws instead of being treated as empty, so it is never overwritten.
      */
     private function transaction(bool $write, callable $fn): mixed
@@ -93,6 +127,7 @@ final class ItemStore
                 throw new RuntimeException("{$this->file} does not contain a JSON list");
             }
 
+            $items = self::withoutExpired($items);
             $result = $fn($items);
 
             if ($write) {
